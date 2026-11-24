@@ -1,22 +1,31 @@
 import { useState } from 'react'
+import type { GameOutcome } from './game/GameOutcome'
 import type { GameSettings } from './game/GameSettings'
+import { InMemoryScoreService, type ScoreService } from './scoring/ScoreService'
 import { ComingSoon } from './screens/ComingSoon'
+import { GameOver } from './screens/GameOver'
+import { GamePlaceholder } from './screens/GamePlaceholder'
 import { GameSetup } from './screens/GameSetup'
 import { MainMenu } from './screens/MainMenu'
 
-type Screen = 'menu' | 'setup' | 'game' | 'tutorial' | 'leaderboard' | 'settings'
+type Screen = 'menu' | 'setup' | 'game' | 'gameOver' | 'tutorial' | 'leaderboard' | 'settings'
 
-const TITLES: Record<Exclude<Screen, 'menu' | 'setup'>, string> = {
-  game: 'Partie',
+const TITLES: Record<'tutorial' | 'leaderboard' | 'settings', string> = {
   tutorial: 'Apprendre à jouer',
   leaderboard: "Tableau d'honneur",
   settings: 'Paramètres',
 }
 
+// The only place that decides which leaderboard is used.
+// It will be replaced by the version that calls the server.
+const scoreService: ScoreService = new InMemoryScoreService()
+
 function App() {
   const [screen, setScreen] = useState<Screen>('menu')
-  // Kept for the game screen, which will use it to start the game.
-  const [, setSettings] = useState<GameSettings | null>(null)
+  const [settings, setSettings] = useState<GameSettings | null>(null)
+  const [outcome, setOutcome] = useState<GameOutcome | null>(null)
+
+  const goToMenu = () => setScreen('menu')
 
   if (screen === 'menu') {
     return (
@@ -36,12 +45,41 @@ function App() {
           setSettings(chosen)
           setScreen('game')
         }}
-        onBack={() => setScreen('menu')}
+        onBack={goToMenu}
       />
     )
   }
 
-  return <ComingSoon title={TITLES[screen]} onBack={() => setScreen('menu')} />
+  if (screen === 'game' && settings) {
+    return (
+      <GamePlaceholder
+        settings={settings}
+        onFinish={(finished) => {
+          setOutcome(finished)
+          setScreen('gameOver')
+        }}
+        onBack={goToMenu}
+      />
+    )
+  }
+
+  if (screen === 'gameOver' && outcome) {
+    return (
+      <GameOver
+        outcome={outcome}
+        scoreService={scoreService}
+        onReplay={() => setScreen('game')}
+        onLeaderboard={() => setScreen('leaderboard')}
+        onMenu={goToMenu}
+      />
+    )
+  }
+
+  if (screen === 'tutorial' || screen === 'leaderboard' || screen === 'settings') {
+    return <ComingSoon title={TITLES[screen]} onBack={goToMenu} />
+  }
+
+  return <ComingSoon title="Partie" onBack={goToMenu} />
 }
 
 export default App
