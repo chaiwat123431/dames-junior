@@ -4,7 +4,7 @@ import type { GameSettings } from './game/GameSettings'
 import { InMemoryScoreService, type ScoreService } from './scoring/ScoreService'
 import { ComingSoon } from './screens/ComingSoon'
 import { GameOver } from './screens/GameOver'
-import { GamePlaceholder } from './screens/GamePlaceholder'
+import { GameScreen } from './screens/GameScreen'
 import { GameSetup } from './screens/GameSetup'
 import { MainMenu } from './screens/MainMenu'
 
@@ -52,7 +52,7 @@ function App() {
 
   if (screen === 'game' && settings) {
     return (
-      <GamePlaceholder
+      <GameScreen
         settings={settings}
         onFinish={(finished) => {
           setOutcome(finished)

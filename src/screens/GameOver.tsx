@@ -47,7 +47,7 @@ export function GameOver({ outcome, scoreService, onReplay, onLeaderboard, onMen
                     {result.won && (
                         <p className="text-2xl font-semibold text-stone-800">Pointage : {computeScore(stars, result.level)}</p>
                     )}
-                    <p className="text-stone-600">Partie jouée en {result.moves} coups</p>
+                              <p className="text-stone-600">Partie jouée en {result.moves} coup{result.moves > 1 ? 's' : ''}</p>
 
                     {newScore && (
                         <div className="mt-2">
