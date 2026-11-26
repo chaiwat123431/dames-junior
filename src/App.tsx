@@ -7,11 +7,11 @@ import { GameOver } from './screens/GameOver'
 import { GameScreen } from './screens/GameScreen'
 import { GameSetup } from './screens/GameSetup'
 import { MainMenu } from './screens/MainMenu'
+import { Tutorial } from './screens/Tutorial'
 
 type Screen = 'menu' | 'setup' | 'game' | 'gameOver' | 'tutorial' | 'leaderboard' | 'settings'
 
-const TITLES: Record<'tutorial' | 'leaderboard' | 'settings', string> = {
-  tutorial: 'Apprendre à jouer',
+const TITLES: Record<'leaderboard' | 'settings', string> = {
   leaderboard: "Tableau d'honneur",
   settings: 'Paramètres',
 }
@@ -75,7 +75,11 @@ function App() {
     )
   }
 
-  if (screen === 'tutorial' || screen === 'leaderboard' || screen === 'settings') {
+   if (screen === 'tutorial') {
+    return <Tutorial onPlay={() => setScreen('setup')} onBack={goToMenu} />
+  }
+
+  if (screen === 'leaderboard' || screen === 'settings') {
     return <ComingSoon title={TITLES[screen]} onBack={goToMenu} />
   }
 
