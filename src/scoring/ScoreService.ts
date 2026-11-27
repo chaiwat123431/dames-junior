@@ -1,4 +1,5 @@
-import { type Level, computeScore } from './score'
+// The .js extension lets the server (Node.js) load this file too.
+import { type Level, computeScore } from './score.js'
 
 /** A score sent by the game at the end of a won solo game. */
 export interface NewScore {
