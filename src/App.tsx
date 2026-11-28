@@ -6,15 +6,12 @@ import { ComingSoon } from './screens/ComingSoon'
 import { GameOver } from './screens/GameOver'
 import { GameScreen } from './screens/GameScreen'
 import { GameSetup } from './screens/GameSetup'
+import { Leaderboard } from './screens/Leaderboard'
 import { MainMenu } from './screens/MainMenu'
 import { Tutorial } from './screens/Tutorial'
 
 type Screen = 'menu' | 'setup' | 'game' | 'gameOver' | 'tutorial' | 'leaderboard' | 'settings'
 
-const TITLES: Record<'leaderboard' | 'settings', string> = {
-  leaderboard: "Tableau d'honneur",
-  settings: 'Paramètres',
-}
 
 // The only place that decides which leaderboard is used.
 // It will be replaced by the version that calls the server.
@@ -75,12 +72,16 @@ function App() {
     )
   }
 
-   if (screen === 'tutorial') {
+  if (screen === 'tutorial') {
     return <Tutorial onPlay={() => setScreen('setup')} onBack={goToMenu} />
   }
 
-  if (screen === 'leaderboard' || screen === 'settings') {
-    return <ComingSoon title={TITLES[screen]} onBack={goToMenu} />
+  if (screen === 'leaderboard') {
+    return <Leaderboard scoreService={scoreService} onPlay={() => setScreen('setup')} onBack={goToMenu} />
+  }
+
+  if (screen === 'settings') {
+    return <ComingSoon title="Paramètres" onBack={goToMenu} />
   }
 
   return <ComingSoon title="Partie" onBack={goToMenu} />
