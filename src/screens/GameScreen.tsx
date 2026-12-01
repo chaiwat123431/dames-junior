@@ -7,9 +7,13 @@ import { GameController } from '../game/GameController'
 import type { GameOutcome } from '../game/GameOutcome'
 import type { GameSettings } from '../game/GameSettings'
 import { COLOR_LABEL, clickSquare, mustCapture, piecesLeft, playerName, turnMessage } from '../game/GameView'
+import type { Preferences } from '../settings/Preferences'
+import { type SoundPlayer, soundForEnd, soundForMove } from '../settings/sounds'
 
 interface GameScreenProps {
     settings: GameSettings
+    preferences: Preferences
+    sounds: SoundPlayer
     onFinish: (outcome: GameOutcome) => void
     onBack: () => void
 }
@@ -19,7 +23,7 @@ const COMPUTER_DELAY_MS = 600
 /** Pause before the end screen, so the last move stays visible. */
 const END_DELAY_MS = 1500
 
-export function GameScreen({ settings, onFinish, onBack }: GameScreenProps) {
+export function GameScreen({ settings, preferences, sounds, onFinish, onBack }: GameScreenProps) {
     // One controller per game: it is created once, when the screen appears.
     const [controller] = useState(() => new GameController(settings))
     const [, setVersion] = useState(0)
@@ -32,14 +36,17 @@ export function GameScreen({ settings, onFinish, onBack }: GameScreenProps) {
     useEffect(() => {
         const observer: GameObserver = {
             update(event) {
-                if (event.type === 'moved') setLastMove(event.move)
+                if (event.type === 'moved') {
+                    setLastMove(event.move)
+                    sounds.play(soundForMove(event.move))
+                }
                 if (event.type === 'undone') setLastMove(null)
                 setVersion((version) => version + 1)
             },
         }
         controller.attach(observer)
         return () => controller.detach(observer)
-    }, [controller])
+    }, [controller, sounds])
 
     const state = controller.state
     const turn = controller.turn
@@ -56,9 +63,10 @@ export function GameScreen({ settings, onFinish, onBack }: GameScreenProps) {
         if (turn !== 'gameOver') return
         const outcome = controller.outcome()
         if (!outcome) return
+        sounds.play(soundForEnd(outcome))
         const timer = setTimeout(() => onFinish(outcome), END_DELAY_MS)
         return () => clearTimeout(timer)
-    }, [controller, turn, onFinish])
+    }, [controller, turn, onFinish, sounds])
 
     function handleSquareClick(position: Position) {
         const result = clickSquare(controller, selected, position)
@@ -132,7 +140,8 @@ export function GameScreen({ settings, onFinish, onBack }: GameScreenProps) {
                 targets={targets}
                 hint={hint}
                 lastMove={lastMove}
-                showTargets
+                showTargets={preferences.showMoves}
+                theme={preferences.theme}
                 onSquareClick={handleSquareClick}
             />
 
