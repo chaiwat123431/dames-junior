@@ -3,6 +3,8 @@ import { BoardView } from '../components/BoardView'
 import { Button } from '../components/Button'
 import { applyMove } from '../engine/rules'
 import type { Move, Position } from '../engine/types'
+import type { BoardTheme } from '../settings/Preferences'
+
 import {
     type ExerciseFeedback,
     checkMove,
@@ -14,11 +16,12 @@ import {
 import { LESSONS } from '../tutorial/lessons'
 
 interface TutorialProps {
+    theme: BoardTheme
     onPlay: () => void
     onBack: () => void
 }
 
-export function Tutorial({ onPlay, onBack }: TutorialProps) {
+export function Tutorial({ theme, onPlay, onBack }: TutorialProps) {
     const [index, setIndex] = useState(0)
     const [board, setBoard] = useState(() => startBoard(LESSONS[0].exercise))
     const [selected, setSelected] = useState<Position | null>(null)
@@ -91,7 +94,9 @@ export function Tutorial({ onPlay, onBack }: TutorialProps) {
                 targets={selected ? targetsFrom(board, selected) : []}
                 hint={null}
                 lastMove={lastMove}
+                // In the tutorial the possible moves are always shown: it is a lesson.
                 showTargets
+                theme={theme}
                 onSquareClick={handleSquareClick}
             />
 
