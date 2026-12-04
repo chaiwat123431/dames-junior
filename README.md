@@ -73,4 +73,4 @@ Les détails, ainsi que les principes SOLID, sont expliqués dans le rapport de 
 | Chaiwat Aikaew | Moteur de règles, adversaire, pointage, contrôleur de partie, API serveur et base de données, déploiement |
 | Fadilatou Kabore | Écrans du jeu, damier, tutoriel, tableau d'honneur, paramètres et sons |
 
-Chaque fonctionnalité a été développée dans sa propre branche et relue par l'autre membre avant d'être fusionnée (voir l'onglet Pull requests).
+Chaque fonctionnalité a été développée dans sa propre branche puis fusionnée par pull request (voir l'onglet Pull requests). Depuis décembre, chaque pull request doit passer l'intégration continue (tests, lint et build) et être approuvée par l'autre membre avant d'être fusionnée.
