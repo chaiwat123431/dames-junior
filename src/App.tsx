@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import type { GameOutcome } from './game/GameOutcome'
 import type { GameSettings } from './game/GameSettings'
+import { ApiScoreService } from './scoring/ApiScoreService'
 import { InMemoryScoreService, type ScoreService } from './scoring/ScoreService'
 import { type Preferences, PreferencesStore, browserStorage } from './settings/Preferences'
 import { soundPlayerFor } from './settings/sounds'
@@ -16,9 +17,9 @@ import { Tutorial } from './screens/Tutorial'
 type Screen = 'menu' | 'setup' | 'game' | 'gameOver' | 'tutorial' | 'leaderboard' | 'settings'
 
 
-// The only place that decides which leaderboard is used.
-// It will be replaced by the version that calls the server.
-const scoreService: ScoreService = new InMemoryScoreService()
+// The only place that decides which leaderboard is used. On Vercel the scores
+// go to the server; with "npm run dev" there is no server, so they stay in memory.
+const scoreService: ScoreService = import.meta.env.DEV ? new InMemoryScoreService() : new ApiScoreService()
 
 // The preferences of the Paramètres screen are kept in this browser only.
 const preferencesStore = new PreferencesStore(browserStorage())
